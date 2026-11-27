@@ -35,10 +35,6 @@ dependencies {
         // Match the jcef-api build selected by jcefmaven 152.0.6.
         add(macJcefNatives.name, "me.friwi:jcef-natives-$macJcefPlatform:jcef-17e805a+cef-152.0.6+g708dc14+chromium-152.0.7977.83")
     }
-
-    testImplementation(platform("org.junit:junit-bom:6.0.3"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 application {
@@ -57,8 +53,22 @@ tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
 }
 
-tasks.test {
-    useJUnitPlatform()
+tasks.processResources {
+    val webRoot = layout.projectDirectory.dir("src/main/resources")
+    val scripts = listOf("vendor/decimal.js", "calculator-model.js", "calculator-ui.js")
+    val scriptsByTag = scripts.associate { path ->
+        "<script src=\"$path\"></script>" to webRoot.file(path).asFile
+    }
+    // Embed scripts in the page that JCEF loads from a data URL.
+    inputs.files(scriptsByTag.values).withPathSensitivity(PathSensitivity.RELATIVE)
+    exclude(scripts)
+    filteringCharset = "UTF-8"
+    filesMatching("calculator.html") {
+        filter { line: String ->
+            val script = scriptsByTag[line.trim()]
+            if (script == null) line else "<script>\n${script.readText()}\n</script>"
+        }
+    }
 }
 
 val macAppInput = layout.buildDirectory.dir("macos/input")

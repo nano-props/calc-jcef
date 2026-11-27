@@ -5,9 +5,6 @@ import me.friwi.jcefmaven.MavenCefAppHandlerAdapter;
 import org.cef.CefApp;
 import org.cef.browser.CefBrowser;
 import org.cef.browser.CefFrame;
-import org.cef.browser.CefMessageRouter;
-import org.cef.callback.CefQueryCallback;
-import org.cef.handler.CefMessageRouterHandlerAdapter;
 import org.cef.handler.CefRequestHandlerAdapter;
 import org.cef.network.CefRequest;
 
@@ -73,7 +70,6 @@ final class CalcApp {
     }
 
     private static void showWindow(CefApp cef, String page) {
-        var calculator = new Calculator();
         var client = cef.createClient();
         client.addRequestHandler(new CefRequestHandlerAdapter() {
             @Override
@@ -82,23 +78,6 @@ final class CalcApp {
                 return !page.equals(request.getURL());
             }
         });
-        var router = CefMessageRouter.create(new CefMessageRouterHandlerAdapter() {
-            @Override
-            public boolean onQuery(CefBrowser browser, CefFrame frame, long id, String request,
-                                   boolean persistent, CefQueryCallback callback) {
-                if (!frame.isMain() || !page.equals(frame.getURL())) {
-                    return false;
-                }
-                try {
-                    var display = calculator.press(request);
-                    callback.success(display.value() + "\n" + display.expression());
-                } catch (IllegalArgumentException e) {
-                    callback.failure(400, e.getMessage());
-                }
-                return true;
-            }
-        });
-        client.addMessageRouter(router);
         var browser = client.createBrowser(page, false, false);
 
         var window = new JFrame("calc-jcef");

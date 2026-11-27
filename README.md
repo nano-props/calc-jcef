@@ -1,6 +1,6 @@
 # calc-jcef
 
-一个用 Java 25 编写的桌面计算器。Swing 提供原生窗口，JCEF 内嵌 Chromium 渲染随应用打包的 HTML、CSS 和 JavaScript。界面通过 JCEF 的消息路由发送按键，由 Java 使用 `BigDecimal` 完成计算。
+一个基于 Java 25、Swing 和 JCEF 的桌面计算器。Swing 提供原生窗口，JCEF 渲染随应用打包的页面。键盘与鼠标交互、计算器状态和十进制运算都在前端 JavaScript 中完成。十进制运算使用随应用打包的 [decimal.js](https://github.com/MikeMcl/decimal.js) 10.6.0。
 
 ## 运行
 
@@ -29,6 +29,8 @@ Windows 使用 `gradlew.bat run`。首次启动时，JCEF 会联网下载目标�
 ./gradlew check
 ./gradlew installDist
 ```
+
+有 Node.js 时，可通过 `node --test src/test/js/calculator.test.cjs` 运行前端计算测试。
 
 安装目录为 `build/install/calc-jcef`。可运行其中的 `bin/calc-jcef`，Windows 上使用 `bin/calc-jcef.bat`。
 
