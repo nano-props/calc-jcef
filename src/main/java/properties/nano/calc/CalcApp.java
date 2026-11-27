@@ -26,11 +26,14 @@ import java.util.Objects;
 final class CalcApp {
     private static final String JCEF_VERSION = "152.0.6";
 
+    private JFrame window;
+
     static void main() {
+        var app = new CalcApp();
         try {
             var page = calculatorPage();
-            var cef = startCef();
-            SwingUtilities.invokeLater(() -> showWindow(cef, page));
+            var cef = app.startCef();
+            SwingUtilities.invokeLater(() -> app.showWindow(cef, page));
         } catch (Exception | LinkageError e) {
             e.printStackTrace();
             JOptionPane.showMessageDialog(null, e.toString(), "calc-jcef could not start", JOptionPane.ERROR_MESSAGE);
@@ -44,7 +47,7 @@ final class CalcApp {
         }
     }
 
-    private static CefApp startCef() throws Exception {
+    private CefApp startCef() throws Exception {
         var cache = Path.of(System.getProperty("user.home"), ".calc-jcef");
         Files.createDirectories(cache);
 
@@ -57,6 +60,9 @@ final class CalcApp {
             @Override
             public void stateHasChanged(CefApp.CefAppState state) {
                 if (state == CefApp.CefAppState.TERMINATED) {
+                    if (window != null) {
+                        window.dispose();
+                    }
                     System.exit(0);
                 }
             }
@@ -69,7 +75,7 @@ final class CalcApp {
         return builder.build();
     }
 
-    private static void showWindow(CefApp cef, String page) {
+    private void showWindow(CefApp cef, String page) {
         var client = cef.createClient();
         client.addRequestHandler(new CefRequestHandlerAdapter() {
             @Override
@@ -80,7 +86,7 @@ final class CalcApp {
         });
         var browser = client.createBrowser(page, false, false);
 
-        var window = new JFrame("calc-jcef");
+        window = new JFrame("calc-jcef");
         window.getContentPane().setBackground(new Color(0x171C1D));
         window.add(browser.getUIComponent());
         window.setSize(420, 615);
@@ -90,8 +96,9 @@ final class CalcApp {
         window.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent event) {
+                // Keep the native parent view alive while CEF closes its browser.
+                browser.setCloseAllowed();
                 cef.dispose();
-                window.dispose();
             }
         });
         window.setVisible(true);
