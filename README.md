@@ -31,3 +31,15 @@ Windows 使用 `gradlew.bat run`。首次启动时，JCEF 会联网下载目标�
 ```
 
 安装目录为 `build/install/calc-jcef`。可运行其中的 `bin/calc-jcef`，Windows 上使用 `bin/calc-jcef.bat`。
+
+## 打包 macOS 应用
+
+在 Mac 上安装包含 `jpackage` 的 JDK 25，然后在项目目录运行下面的命令。Apple Silicon 用 ARM64 JDK，Intel Mac 用 x86_64 JDK。Gradle 会按运行它的 JDK 架构打包。
+
+```sh
+export JAVA_HOME="$(/usr/libexec/java_home -v 25)"
+./gradlew packageMacApp
+open build/macos/calc-jcef.app
+```
+
+生成的 `build/macos/calc-jcef.app` 可以拖到「应用程序」目录。包内带有 Java 运行时和对应架构的 JCEF 文件，首次启动可离线运行，JCEF 会把原生组件解压到用户目录下的 `.calc-jcef`。
